@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Idempotent setup of Hermes Agent on a fresh Ubuntu 24.04 VM.
-# Run as the `hermes` user (with sudo) from a checkout of this repo:
-#   git clone git@github.com:Anthonb04/assistent.git ~/assistent && ~/assistent/infra/install-hermes.sh
+# Run as your normal user (with sudo) from a copy of this repo on the VM, e.g. ~/assistent:
+#   LAN_CIDRS="192.168.1.0/24 10.8.0.0/24" ~/assistent/infra/install-hermes.sh
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -41,15 +41,16 @@ for s in "$REPO_DIR"/hermes/skills/*/; do
 done
 
 log "Secrets (.env)"
-if [ ! -f "$HERMES_HOME/.env" ]; then
-  cp "$REPO_DIR/infra/env.example" "$HERMES_HOME/.env"
-  sed -i "s/^API_SERVER_KEY=.*/API_SERVER_KEY=$(openssl rand -hex 32)/" "$HERMES_HOME/.env"
-  chmod 600 "$HERMES_HOME/.env"
-  echo "Created $HERMES_HOME/.env with a random API_SERVER_KEY"
-fi
+touch "$HERMES_HOME/.env"; chmod 600 "$HERMES_HOME/.env"
+setenv() { grep -q "^$1=" "$HERMES_HOME/.env" || echo "$1=$2" >> "$HERMES_HOME/.env"; }
+setenv API_SERVER_ENABLED true
+setenv API_SERVER_HOST 0.0.0.0
+setenv API_SERVER_PORT 8642
+setenv API_SERVER_KEY "$(openssl rand -hex 32)"
 
 log "systemd service"
-sudo cp "$REPO_DIR/infra/hermes-gateway.service" /etc/systemd/system/hermes-gateway.service
+sed -e "s|__USER__|$USER|g" -e "s|__HOME__|$HOME|g" "$REPO_DIR/infra/hermes-gateway.service" \
+  | sudo tee /etc/systemd/system/hermes-gateway.service >/dev/null
 sudo systemctl daemon-reload
 sudo systemctl enable hermes-gateway
 
