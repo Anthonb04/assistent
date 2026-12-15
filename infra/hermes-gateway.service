@@ -1,0 +1,20 @@
+[Unit]
+Description=Hermes Agent gateway (API server for HermesVoice)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hermes
+Group=hermes
+WorkingDirectory=/home/hermes
+# USER/HOME must be set or Claude Code login breaks under systemd
+Environment=USER=hermes
+Environment=HOME=/home/hermes
+Environment=PATH=/home/hermes/.local/bin:/home/hermes/.hermes/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env bash -lc 'exec hermes gateway'
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

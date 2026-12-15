@@ -1,0 +1,21 @@
+# Versioned Hermes config — symlinked to ~/.hermes/config.yaml on the VM.
+# Secrets belong in ~/.hermes/.env, never here.
+
+model:
+  provider: claude-subscription-directsdk-experimental
+  default: sonnet
+
+providers:
+  claude-subscription-directsdk-experimental:
+    stale_timeout_seconds: 900
+
+# Fallback when the subscription plugin is unavailable.
+# Verify key names against https://hermesagent.com/docs/user-guide/features/fallback-providers
+# fallback_providers:
+#   - provider: anthropic
+#     model: claude-sonnet-5-5
+
+gateway:
+  platforms:
+    api_server:
+      tool_progress_events: true

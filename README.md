@@ -1,0 +1,40 @@
+# assistent
+
+Personal voice assistant: **Hermes Agent** on a Proxmox VM + **HermesVoice**, an iPhone app
+triggered by the Action button.
+
+```
+Action button → HermesVoice (record + on-device speech-to-text)
+  → POST /v1/chat/completions (over LAN / OpenVPN, Bearer key)
+  → Hermes Agent gateway → Claude (subscription plugin, API-key fallback)
+  → reply shown + spoken
+```
+
+| Path | What |
+|---|---|
+| `docs/vm-setup.md` | Creating the VM on Proxmox |
+| `infra/install-hermes.sh` | Idempotent installer run on the VM |
+| `infra/hermes-gateway.service` | systemd unit for `hermes gateway` |
+| `infra/env.example` | Template for `~/.hermes/.env` (secrets live only on the VM) |
+| `hermes/` | Versioned Hermes config, persona (`SOUL.md`) and skills — symlinked into `~/.hermes` |
+| `ios/` | SwiftUI app (XcodeGen spec, no `.xcodeproj` in git) |
+| `.github/workflows/ios.yml` | Builds an unsigned `.ipa` on macOS runners |
+
+## Server
+1. Follow `docs/vm-setup.md`.
+2. On the VM: `git clone git@github.com:Anthonb04/assistent.git ~/assistent`
+   then `LAN_CIDRS="192.168.1.0/24 10.8.0.0/24" ~/assistent/infra/install-hermes.sh`
+3. `claude auth login`, `hermes doctor`, `sudo systemctl restart hermes-gateway`
+4. Test: `curl http://<vm-ip>:8642/v1/chat/completions -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"model":"hermes-agent","messages":[{"role":"user","content":"hej"}]}'`
+
+Update config: edit `hermes/` here → push → on the VM `cd ~/assistent && git pull && sudo systemctl restart hermes-gateway`.
+
+## iPhone app
+1. Push to `main` (or tag `vX.Y.Z` for a Release) → GitHub Actions builds `HermesVoice.ipa`.
+2. On the iPhone, download the `.ipa` (Release asset or Actions artifact, unzip) → Share → **SideStore**.
+3. Open the app → Settings: server URL `http://<vm-ip>:8642` and the API key
+   (`grep API_SERVER_KEY ~/.hermes/.env` on the VM).
+4. iOS Settings → **Action Button → Shortcut → Hermes → Talk to Hermes**.
+5. Away from home: connect OpenVPN first.
+
+SideStore refreshes the app every 7 days (free Apple ID: max 3 apps).

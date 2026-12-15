@@ -1,0 +1,25 @@
+name: HermesVoice
+options:
+  bundleIdPrefix: com.anthon
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  HermesVoice:
+    type: application
+    platform: iOS
+    sources:
+      - HermesVoice
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.anthon.hermesvoice
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: HermesVoice/Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_STRICT_CONCURRENCY: minimal
+        CODE_SIGNING_ALLOWED: NO

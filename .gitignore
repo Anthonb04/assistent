@@ -1,0 +1,16 @@
+# Secrets
+.env
+*.env
+!infra/env.example
+*.key
+credentials.json
+
+# Xcode / build
+ios/*.xcodeproj
+ios/build/
+build/
+DerivedData/
+*.ipa
+*.xcarchive
+xcuserdata/
+.DS_Store
