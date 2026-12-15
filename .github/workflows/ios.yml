@@ -30,6 +30,7 @@ jobs:
       - name: Build (unsigned)
         working-directory: ios
         run: |
+          MV=""; [[ "$GITHUB_REF" == refs/tags/v* ]] && MV="${GITHUB_REF_NAME#v}"
           xcodebuild archive \
             -project HermesVoice.xcodeproj \
             -scheme HermesVoice \
@@ -37,7 +38,8 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath build/HermesVoice.xcarchive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }}
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            ${MV:+MARKETING_VERSION=$MV}
 
       - name: Package IPA
         working-directory: ios
@@ -52,8 +54,40 @@ jobs:
           name: HermesVoice-ipa
           path: ios/build/HermesVoice.ipa
 
+      - name: Build SideStore source
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          SIZE=$(stat -f%z ios/build/HermesVoice.ipa)
+          BASE="https://github.com/${{ github.repository }}/releases"
+          cat > ios/build/source.json <<JSON
+          {
+            "name": "Hermes",
+            "identifier": "com.anthon.hermesvoice.source",
+            "apps": [{
+              "name": "Hermes",
+              "bundleIdentifier": "com.anthon.hermesvoice",
+              "developerName": "Anthon",
+              "localizedDescription": "Voice assistant for Hermes Agent, triggered by the Action button.",
+              "iconURL": "https://raw.githubusercontent.com/${{ github.repository }}/main/ios/HermesVoice/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+              "versions": [{
+                "version": "$VERSION",
+                "buildVersion": "${{ github.run_number }}",
+                "date": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+                "downloadURL": "$BASE/download/${GITHUB_REF_NAME}/HermesVoice.ipa",
+                "size": $SIZE,
+                "minOSVersion": "18.0"
+              }]
+            }],
+            "news": []
+          }
+          JSON
+          python3 -m json.tool ios/build/source.json
+
       - name: Release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ios/build/HermesVoice.ipa
+          files: |
+            ios/build/HermesVoice.ipa
+            ios/build/source.json

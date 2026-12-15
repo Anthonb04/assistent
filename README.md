@@ -38,3 +38,8 @@ Update config: edit `hermes/` here → push → on the VM `cd ~/assistent && git
 5. Away from home: connect OpenVPN first (make sure it pushes the router as DNS so `.bshome` resolves).
 
 SideStore refreshes the app every 7 days (free Apple ID: max 3 apps).
+
+### SideStore source (auto-updates)
+In SideStore → **Sources → +** add:
+`https://github.com/Anthonb04/assistent/releases/latest/download/source.json`
+New versions are published by pushing a tag: `git tag v0.2.0 && git push --tags`.
