@@ -35,7 +35,7 @@ policy_out: ACCEPT
 dhcp: 1
 
 [RULES]
-IN ACCEPT -source 192.168.1.125 -p tcp -dport 22       # SSH from the dev machine only
+IN ACCEPT -source 192.168.1.0/24 -p tcp -dport 22      # SSH from the LAN (key-only auth recommended)
 IN ACCEPT -source 192.168.1.0/24 -p tcp -dport 8642    # Hermes API (iPhone on Wi-Fi / OpenVPN)
 IN ACCEPT -source 192.168.1.0/24 -p tcp -dport 8643    # secrets API (app Integrations screen)
 OUT ACCEPT -dest 192.168.1.1 -p udp -dport 53          # DNS via router
