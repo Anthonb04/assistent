@@ -15,6 +15,7 @@ Action button → HermesVoice (record + on-device speech-to-text)
 | `docs/vm-setup.md` | Creating the VM on Proxmox |
 | `infra/install-hermes.sh` | Idempotent installer run on the VM |
 | `infra/hermes-gateway.service` | systemd unit for `hermes gateway` |
+| `infra/hermes-secrets.py` | Write-only token API (port 8643) behind the app's Integrations screen |
 | `infra/env.example` | Template for `~/.hermes/.env` (secrets live only on the VM) |
 | `hermes/` | Versioned Hermes config, persona (`SOUL.md`) and skills — symlinked into `~/.hermes` |
 | `ios/` | SwiftUI app (XcodeGen spec, no `.xcodeproj` in git) |
@@ -43,3 +44,8 @@ SideStore refreshes the app every 7 days (free Apple ID: max 3 apps).
 In SideStore → **Sources → +** add:
 `https://github.com/Anthonb04/assistent/releases/latest/download/source.json`
 New versions are published by pushing a tag: `git tag v0.2.0 && git push --tags`.
+
+## Tokens & services
+In the app: Settings → **Tokens & services**. Presets for GitHub, Telegram, Discord and fallback LLM
+keys, plus custom variables. Values are written to `~/.hermes/.env` on the VM and Hermes is
+restarted; the app can only see which names are set, never the values.

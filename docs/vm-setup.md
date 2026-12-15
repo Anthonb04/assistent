@@ -23,10 +23,31 @@ chmod 600 ~/.ssh/authorized_keys
 echo 'hermes ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/hermes
 ```
 
-## 4. OpenVPN reachability
-Make sure clients on your OpenVPN subnet can reach the VM IP on TCP **8642**
-(push a route to `192.168.1.0/24` and/or allow forwarding on the VPN server). Note the VPN subnet
-(e.g. `10.8.0.0/24`) — the installer needs it for the firewall.
+## 4. Proxmox firewall (`/etc/pve/firewall/<VMID>.fw`)
+Hermes gets full sudo inside the VM, so the VM's own ufw is not a security boundary: the Proxmox
+firewall is. Recommended rules (dev machine = 192.168.1.125, LAN = 192.168.1.0/24):
+
+```
+[OPTIONS]
+enable: 1
+policy_in: DROP
+policy_out: ACCEPT
+dhcp: 1
+
+[RULES]
+IN ACCEPT -source 192.168.1.125 -p tcp -dport 22       # SSH from the dev machine only
+IN ACCEPT -source 192.168.1.0/24 -p tcp -dport 8642    # Hermes API (iPhone on Wi-Fi / OpenVPN)
+IN ACCEPT -source 192.168.1.0/24 -p tcp -dport 8643    # secrets API (app Integrations screen)
+OUT ACCEPT -dest 192.168.1.1 -p udp -dport 53          # DNS via router
+OUT ACCEPT -dest 192.168.1.1 -p tcp -dport 53
+OUT DROP -dest 10.0.0.0/8                              # no access to the rest of the LAN
+OUT DROP -dest 172.16.0.0/12
+OUT DROP -dest 192.168.0.0/16
+OUT DROP -dest 2000::/3                                # no IPv6 to the internet
+OUT DROP -dest fc00::/7
+```
+Replies to allowed inbound connections pass anyway (the firewall is stateful). The firewall must
+also be enabled at Datacenter level and on the VM's network device (`firewall=1`).
 
 ## 5. Tell Claude
 Send the VM IP and VPN subnet. Claude will add a `Host hermes` entry to `~/.ssh/config` and run

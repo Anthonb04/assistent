@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Idempotent setup of Hermes Agent on a fresh Ubuntu 24.04 VM.
 # Run as your normal user (with sudo) from a copy of this repo on the VM, e.g. ~/assistent:
-#   LAN_CIDRS="192.168.1.0/24 10.8.0.0/24" ~/assistent/infra/install-hermes.sh
+#   HERMES_FULL_SUDO=1 LAN_CIDRS="192.168.1.0/24" ~/assistent/infra/install-hermes.sh
+# The real security boundary is the Proxmox firewall (docs/vm-setup.md): with full sudo,
+# Hermes can change anything inside the VM, including ufw.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -48,15 +50,31 @@ setenv API_SERVER_HOST 0.0.0.0
 setenv API_SERVER_PORT 8642
 setenv API_SERVER_KEY "$(openssl rand -hex 32)"
 
-log "systemd service"
-sed -e "s|__USER__|$USER|g" -e "s|__HOME__|$HOME|g" "$REPO_DIR/infra/hermes-gateway.service" \
-  | sudo tee /etc/systemd/system/hermes-gateway.service >/dev/null
+log "systemd services"
+for svc in hermes-gateway hermes-secrets; do
+  sed -e "s|__USER__|$USER|g" -e "s|__HOME__|$HOME|g" -e "s|__REPO__|$REPO_DIR|g" \
+    "$REPO_DIR/infra/$svc.service" | sudo tee "/etc/systemd/system/$svc.service" >/dev/null
+done
 sudo systemctl daemon-reload
-sudo systemctl enable hermes-gateway
+sudo systemctl enable hermes-gateway hermes-secrets
+
+log "sudo rules"
+# Always: the secrets API may restart the gateway after a token change.
+echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl restart hermes-gateway" \
+  | sudo tee /etc/sudoers.d/hermes-restart >/dev/null
+# Opt-in: full passwordless sudo so Hermes can install tools itself (HERMES_FULL_SUDO=1).
+if [ "${HERMES_FULL_SUDO:-0}" = "1" ]; then
+  echo "$USER ALL=(ALL) NOPASSWD:ALL" | sudo tee /etc/sudoers.d/hermes-full >/dev/null
+  echo "Full passwordless sudo enabled for $USER (remove /etc/sudoers.d/hermes-full to revoke)"
+fi
+sudo chmod 440 /etc/sudoers.d/hermes-*
+sudo visudo -c >/dev/null
 
 log "Firewall"
 sudo ufw allow OpenSSH
-for cidr in $LAN_CIDRS; do sudo ufw allow from "$cidr" to any port 8642 proto tcp; done
+for cidr in $LAN_CIDRS; do
+  for port in 8642 8643; do sudo ufw allow from "$cidr" to any port "$port" proto tcp; done
+done
 sudo ufw --force enable
 
 cat <<MSG
@@ -66,6 +84,7 @@ Done. Remaining manual steps:
   2. claude auth status         # should show credentials ✓
   3. (optional) add a fallback key to ~/.hermes/.env
   4. hermes doctor
-  5. sudo systemctl restart hermes-gateway && curl -s localhost:8642/health
+  5. sudo systemctl restart hermes-gateway hermes-secrets
+     curl -s localhost:8642/health; curl -s localhost:8643/health
   API key for the iPhone app:  grep API_SERVER_KEY ~/.hermes/.env
 MSG

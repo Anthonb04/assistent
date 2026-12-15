@@ -21,6 +21,14 @@ struct SettingsView: View {
                     Button("Test connection") { Task { await test() } }
                     if let testResult { Text(testResult).font(.footnote).foregroundStyle(.secondary) }
                 }
+                Section("Integrations") {
+                    NavigationLink {
+                        IntegrationsView()
+                    } label: {
+                        Label("Tokens & services", systemImage: "key")
+                    }
+                    .disabled(!settings.isConfigured)
+                }
                 Section("Voice") {
                     Picker("Language", selection: $settings.localeIdentifier) {
                         ForEach(locales, id: \.0) { Text($0.1).tag($0.0) }
