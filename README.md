@@ -32,9 +32,9 @@ Update config: edit `hermes/` here → push → on the VM `cd ~/assistent && git
 ## iPhone app
 1. Push to `main` (or tag `vX.Y.Z` for a Release) → GitHub Actions builds `HermesVoice.ipa`.
 2. On the iPhone, download the `.ipa` (Release asset or Actions artifact, unzip) → Share → **SideStore**.
-3. Open the app → Settings: server URL `http://<vm-ip>:8642` and the API key
+3. Open the app → Settings: server URL `http://anthon-hermes.bshome:8642` (default) and the API key
    (`grep API_SERVER_KEY ~/.hermes/.env` on the VM).
 4. iOS Settings → **Action Button → Shortcut → Hermes → Talk to Hermes**.
-5. Away from home: connect OpenVPN first.
+5. Away from home: connect OpenVPN first (make sure it pushes the router as DNS so `.bshome` resolves).
 
 SideStore refreshes the app every 7 days (free Apple ID: max 3 apps).

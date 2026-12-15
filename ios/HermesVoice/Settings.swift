@@ -24,7 +24,7 @@ final class Settings: ObservableObject {
 
     private init() {
         let d = UserDefaults.standard
-        serverURL = d.string(forKey: "serverURL") ?? "http://192.168.1.50:8642"
+        serverURL = d.string(forKey: "serverURL") ?? "http://anthon-hermes.bshome:8642"
         localeIdentifier = d.string(forKey: "locale") ?? "sv-SE"
         speakReplies = d.object(forKey: "speakReplies") as? Bool ?? true
         autoSendOnSilence = d.object(forKey: "autoSend") as? Bool ?? true
