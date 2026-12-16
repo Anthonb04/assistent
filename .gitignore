@@ -14,3 +14,4 @@ DerivedData/
 *.xcarchive
 xcuserdata/
 .DS_Store
+.claude/

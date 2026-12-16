@@ -11,8 +11,12 @@ base=$(sed -n 's/^STT_OPENAI_BASE_URL=//p' "$envf" | head -1); base="${base:-htt
 [[ -n "$key" ]] || { echo "hermes-voice: no VOICE_TOOLS_OPENAI_KEY in $envf" >&2; exit 1; }
 api() { curl -sS -m 180 -H "Authorization: Bearer $key" "$@"; }
 case "${1:-}" in
-  list) api "$base/voices" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("default:", d["default"])
-for v in d["voices"]: print(f"{v[\"name\"]:12s} {v[\"language\"]}  {v[\"kind\"]:8s} {v[\"source\"]:11s} {v[\"description\"]}")' ;;
+  list) api "$base/voices" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+print("default:", d["default"])
+for v in d["voices"]:
+    print("%-12s %s  %-8s %-11s %s" % (v["name"], v["language"], v["kind"], v["source"], v["description"]))' ;;
   create)
     [[ $# -ge 4 ]] || { echo "usage: hermes-voice create <name> <en|sv> \"<description>\"" >&2; exit 2; }
     body=$(python3 -c 'import json,sys; print(json.dumps({"name": sys.argv[1], "language": sys.argv[2], "description": sys.argv[3]}))' "$2" "$3" "$4")
