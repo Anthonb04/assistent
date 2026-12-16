@@ -64,7 +64,11 @@ Profiles `cody` (lead, voice `james`), `frontend`, `backend` (kanban workers) an
 Personas: `hermes/profiles/*/SOUL.md`; shared rules: `hermes/team/WAYS_OF_WORKING.md`. Per-repo mode and write
 access live only on the VM in `~/.hermes/team/projects.yaml` (template: `hermes/team/projects.example.yaml`).
 
-**GitHub access** goes through one GitHub App. `infra/github/hermes-gh-token` mints short-lived tokens cut down
-per request: the team gets write only on repos with `write: true`, read elsewhere; Issy gets issues only; other
-profiles get nothing. `infra/github/gh` wraps the gh CLI and git uses the token script as credential helper.
-App config on the VM: `~/.config/hermes-github/app.env` (`APP_ID=…`) and `app.pem` (private key), never in git.
+**GitHub access** goes through two GitHub Apps, so GitHub itself enforces where the team can write:
+- **cody-team** app, installed **only** on the repos the team may change: contents, PRs and issues read/write.
+- **issy** app, installed on all repos: issues read/write, contents and PRs read.
+
+`infra/github/hermes-gh-token` mints short-lived tokens cut down to one repo per request: Cody/frontend/backend
+get write from the cody-team app where it's installed and read-only from the issy app elsewhere; Issy gets issues
+only; other profiles get nothing. `infra/github/gh` wraps the gh CLI, and git uses the script as credential helper.
+On the VM: `~/.config/hermes-github/{team,issy}.env` (`APP_ID=…`) and `{team,issy}.pem`, never in git.

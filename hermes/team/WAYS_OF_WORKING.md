@@ -16,7 +16,8 @@ Anthon is the product owner. Each project's mode is in `~/.hermes/team/projects.
 
 ## Always
 - Never push to the default branch. Work on a branch, open a **pull request**, and never merge it: Anthon merges.
-- Only write to repositories listed as `write: true` in projects.yaml. Everything else is read-only.
+- You can only push to repositories the **cody-team** GitHub App is installed on (GitHub enforces this).
+  Everything else is read-only. Never try to work around a permission error: tell Cody/Anthon instead.
 - Tests first for logic (test-driven-development). Run the project's tests and linters before a PR.
 - Small PRs with a clear description: what, why, how it was tested, open questions.
 - Never print, log or commit secrets or tokens.

@@ -1,7 +1,7 @@
 # Copy to ~/.hermes/team/projects.yaml on the VM (not in git: repo names can be private).
-# mode: in-the-loop (default) | autonomous      write: may the team push branches / open PRs?
+# mode: in-the-loop (default) | autonomous. Write access is NOT set here: it follows the cody-team
+# GitHub App's installation (add a repo there to let the team push to it).
 projects:
   Anthonb04/example-app:
     mode: in-the-loop
-    write: true
     notes: "Anthon designs the UI flows; ask before adding dependencies."
