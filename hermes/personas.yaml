@@ -1,4 +1,4 @@
-# Anthon's personas. Maintained by Ada (hermes-new-persona); Glenn's handover reads it.
+# Anthon's personas. Maintained by Adam (hermes-new-persona); Glenn's handover reads it.
 # callable: Glenn can hand Anthon over to it (it phones him in Conduit).
 personas:
   glenn:
@@ -21,8 +21,8 @@ personas:
     language: en
     role: Writes clear GitHub issues by interviewing Anthon.
     callable: true
-  ada:
-    profile: ada
+  adam:
+    profile: adam
     voice: ada
     language: en
     role: 'Persona builder: designs and creates new expert personas and bots.'

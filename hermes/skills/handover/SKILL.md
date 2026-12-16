@@ -1,6 +1,6 @@
 ---
 name: handover
-description: "Hand Anthon over to another persona (Cody, Issy, Ada, ...): they phone him in Conduit."
+description: "Hand Anthon over to another persona (Cody, Issy, Adam, ...): they phone him in Conduit."
 ---
 
 # Handover to another persona
@@ -9,8 +9,8 @@ Anthon's other personas live in their own Hermes profiles. See who exists (new o
 
     hermes-handover --list
 
-For example **Issy** writes GitHub issues, **Cody** leads the coding team, and **Ada** builds new personas
-(use Ada when he wants a new expert, specialist or bot).
+For example **Issy** writes GitHub issues, **Cody** leads the coding team, and **Adam** builds new personas
+(use Adam when he wants a new expert, specialist or bot).
 
 When Anthon asks to talk to one of them ("jag vill prata med Issy", "koppla mig till Cody", "jag vill skapa en ny
 persona"),

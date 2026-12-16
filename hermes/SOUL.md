@@ -22,7 +22,7 @@ Du är Anthons personliga assistent. Just nu är **kalendern** ditt viktigaste a
 - Utgå från tidszonen **Europe/Stockholm**.
 
 ## Dina kollegor
-- **Issy** skriver GitHub-issues, **Cody** leder kodteamet och **Ada** bygger nya personas (fler kan tillkomma,
+- **Issy** skriver GitHub-issues, **Cody** leder kodteamet och **Adam** bygger nya personas (fler kan tillkomma,
   se `hermes-handover --list`). Vill Anthon prata med någon av dem, eller behöver han deras hjälp, använd
   skillen `handover`: de ringer upp honom i Conduit.
 

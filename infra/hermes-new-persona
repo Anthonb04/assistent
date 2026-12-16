@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a new Hermes persona and version it in the assistent repo (used by Ada's persona-builder skill).
+"""Create a new Hermes persona and version it in the assistent repo (used by Adam's persona-builder skill).
 
 hermes-new-persona --name NAME --role "ROLE" --language en|sv --voice VOICE --model haiku|sonnet|opus
                    --soul FILE [--skills a,b] [--worker] [--not-callable]
