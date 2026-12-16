@@ -73,7 +73,7 @@ sudo visudo -c >/dev/null
 log "Firewall"
 sudo ufw allow OpenSSH
 for cidr in $LAN_CIDRS; do
-  for port in 8642 8643; do sudo ufw allow from "$cidr" to any port "$port" proto tcp; done
+  for port in 8642 8643 9119; do sudo ufw allow from "$cidr" to any port "$port" proto tcp; done
 done
 sudo ufw --force enable
 

@@ -19,3 +19,24 @@ gateway:
   platforms:
     api_server:
       tool_progress_events: true
+
+# Dashboard / Webapp on the gateway, for Hermes Conduit (iPhone). Sign-in required:
+# set it with `hermes dashboard password`. Conduit address: http://192.168.1.245:9119
+webapp:
+  enabled: true
+  host: 0.0.0.0
+  port: 9119
+
+# Speech: self-hosted speech-server (VoxCPM2 + KB-Whisper) on the GPU PC.
+# Keys live in ~/.hermes/.env: VOICE_TOOLS_OPENAI_KEY and STT_OPENAI_BASE_URL.
+tts:
+  provider: openai
+  openai:
+    base_url: http://192.168.1.125:8770/v1
+    model: voxcpm2
+stt:
+  provider: openai
+  language: sv
+  openai:
+    model: kb-whisper-large
+    timeout: 120
