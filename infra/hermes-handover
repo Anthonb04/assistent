@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Hand Anthon over to another persona: that profile phones him through Conduit with the context.
+#   hermes-handover <cody|issy> "<what Anthon wants to talk about, in English>"
+# Runs in the background and returns at once; the other profile's phone call rings a few seconds later.
+set -euo pipefail
+profile="${1:-}"; context="${2:-}"
+case "$profile" in cody|issy) ;; *) echo "usage: hermes-handover <cody|issy> \"context\"" >&2; exit 2 ;; esac
+[[ -n "$context" ]] || { echo "hermes-handover: give the context as the second argument" >&2; exit 2; }
+env_file="$HOME/.hermes/profiles/$profile/.env"
+key=$(sed -n 's/^API_SERVER_KEY=//p' "$env_file" | head -1)
+[[ -n "$key" ]] || { echo "hermes-handover: $profile has no API_SERVER_KEY in $env_file" >&2; exit 1; }
+msg="[Handover from Glenn, Anthon's personal assistant] Anthon asked Glenn to talk to you. What it's about: ${context}
+
+Call Anthon now with conduit_call_user (asked_by_user: true). Reason: one short, friendly English sentence that says
+who you are and picks up the topic, for example \"Hi, it's ${profile^}, Glenn said you want to ...\". Do nothing else
+before the call; the conversation itself happens in the call. Your final reply in this turn: one sentence saying
+you're calling him about it."
+payload=$(python3 -c 'import json,sys; print(json.dumps({"model": "hermes-agent", "messages": [{"role": "user", "content": sys.argv[1]}]}))' "$msg")
+log="$HOME/.hermes/logs/handover.log"
+nohup curl -s -m 600 "http://127.0.0.1:8642/p/$profile/v1/chat/completions" \
+  -H "Authorization: Bearer $key" -H "Content-Type: application/json" -d "$payload" \
+  -o /dev/null -w "$(date -Is) $profile HTTP %{http_code}\n" >> "$log" 2>&1 &
+echo "OK: $profile will call Anthon in a few seconds (he must hang up the current call first)."

@@ -72,3 +72,9 @@ access live only on the VM in `~/.hermes/team/projects.yaml` (template: `hermes/
 get write from the cody-team app where it's installed and read-only from the issy app elsewhere; Issy gets issues
 only; other profiles get nothing. `infra/github/gh` wraps the gh CLI, and git uses the script as credential helper.
 On the VM: `~/.config/hermes-github/{team,issy}.env` (`APP_ID=…`) and `{team,issy}.pem`, never in git.
+
+### Handover: "Glenn, I want to talk to Issy"
+Glenn's `handover` skill (`hermes/skills/handover`, copied to `~/.hermes/skills/productivity/handover`) runs
+`infra/hermes-handover <cody|issy> "<context>"`, which asks that profile (via `/p/<profile>/v1/...` with its own
+API key) to phone Anthon through Conduit's `conduit_call_user`. Needs "Calls from Hermes" on in Conduit for Cody and
+Issy. Log: `~/.hermes/logs/handover.log`.
