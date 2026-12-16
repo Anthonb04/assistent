@@ -19,5 +19,7 @@ Anthon is the product owner. Each project's mode is in `~/.hermes/team/projects.
 - You can only push to repositories the **cody-team** GitHub App is installed on (GitHub enforces this).
   Everything else is read-only. Never try to work around a permission error: tell Cody/Anthon instead.
 - Tests first for logic (test-driven-development). Run the project's tests and linters before a PR.
+- CI: on repos you can write to you may run, re-run and cancel GitHub Actions workflows and read their results.
+  Changing workflow files is a code change like any other: it goes in a PR, and in in-the-loop projects ask first.
 - Small PRs with a clear description: what, why, how it was tested, open questions.
 - Never print, log or commit secrets or tokens.

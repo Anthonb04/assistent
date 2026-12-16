@@ -38,6 +38,9 @@ API = "https://api.github.com"
 
 READ = {"contents": "read", "issues": "read", "pull_requests": "read", "metadata": "read"}
 WRITE = {"contents": "write", "issues": "write", "pull_requests": "write", "metadata": "read"}
+# GitHub Actions for the team: run/re-run/cancel workflows, edit .github/workflows, read CI results.
+# Requested only if the team app has them; an app without them still gets the base WRITE set.
+CI = {"actions": "write", "workflows": "write", "checks": "read"}
 ISSUES = {"contents": "read", "issues": "write", "pull_requests": "read", "metadata": "read"}
 TEAM = {"cody", "frontend", "backend"}
 
@@ -72,7 +75,13 @@ def app_jwt(app: str) -> str:
     return f"{head}.{body}.{b64url(sig)}"
 
 
-def call(method: str, path: str, auth: str, body: dict | None = None) -> dict | list:
+class GitHubError(Exception):
+    def __init__(self, code: int, text: str):
+        super().__init__(f"{code} {text}")
+        self.code = code
+
+
+def call(method: str, path: str, auth: str, body: dict | None = None, soft: bool = False) -> dict | list:
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
                "User-Agent": "hermes-gh-token"}
     if auth:
@@ -83,7 +92,10 @@ def call(method: str, path: str, auth: str, body: dict | None = None) -> dict | 
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
-        die(f"GitHub {method} {path}: {e.code} {e.read().decode(errors='replace')[:300]}")
+        text = e.read().decode(errors="replace")[:300]
+        if soft:
+            raise GitHubError(e.code, text)
+        die(f"GitHub {method} {path}: {e.code} {text}")
 
 
 def cached(key: str, make):
@@ -120,7 +132,16 @@ def mint(app: str, owner: str, name: str | None, perms: dict[str, str], who: str
         body = {"permissions": perms}
         if name:
             body["repositories"] = [name]
-        r = call("POST", f"/app/installations/{inst}/access_tokens", f"Bearer {app_jwt(app)}", body)
+        path = f"/app/installations/{inst}/access_tokens"
+        if app == "team" and perms is WRITE:
+            try:
+                r = call("POST", path, f"Bearer {app_jwt(app)}", {**body, "permissions": {**perms, **CI}}, soft=True)
+            except GitHubError as e:
+                if e.code != 422:
+                    die(f"GitHub POST {path}: {e}")
+                r = call("POST", path, f"Bearer {app_jwt(app)}", body)  # app lacks the CI permissions
+        else:
+            r = call("POST", path, f"Bearer {app_jwt(app)}", body)
         exp = datetime.strptime(r["expires_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
         return r["token"], exp
     key = f"tok:{app}:{who}:{owner.lower()}/{(name or '*').lower()}:{json.dumps(perms, sort_keys=True)}"

@@ -65,7 +65,8 @@ Personas: `hermes/profiles/*/SOUL.md`; shared rules: `hermes/team/WAYS_OF_WORKIN
 access live only on the VM in `~/.hermes/team/projects.yaml` (template: `hermes/team/projects.example.yaml`).
 
 **GitHub access** goes through two GitHub Apps, so GitHub itself enforces where the team can write:
-- **cody-team** app, installed **only** on the repos the team may change: contents, PRs and issues read/write.
+- **cody-team** app, installed **only** on the repos the team may change: contents, PRs and issues read/write,
+  plus Actions + Workflows read/write and Checks read so Cody can run and fix CI.
 - **issy** app, installed on all repos: issues read/write, contents and PRs read.
 
 `infra/github/hermes-gh-token` mints short-lived tokens cut down to one repo per request: Cody/frontend/backend
