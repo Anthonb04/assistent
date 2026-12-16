@@ -10,20 +10,20 @@ personas:
     callable: false
   cody:
     profile: cody
-    voice: james
+    voice: cody
     language: en
     role: Lead software developer with a frontend and a backend developer; code, repos,
       PRs, CI.
     callable: true
   issy:
     profile: issy
-    voice: emma
+    voice: issy
     language: en
     role: Writes clear GitHub issues by interviewing Anthon.
     callable: true
   adam:
     profile: adam
-    voice: ada
+    voice: adam
     language: en
     role: 'Persona builder: designs and creates new expert personas and bots.'
     callable: true

@@ -60,7 +60,7 @@ Hermes' default profile is shown as **Glenn**: a Swedish personal assistant (`he
   (`tts.openai.voice` and `voice.speech_server.voice` in that profile's config.yaml, e.g. `emma` or `james`).
 
 ## Cody's team (coding) and Issy (issues)
-Profiles `cody` (lead, voice `james`), `frontend`, `backend` (kanban workers) and `issy` (issues, voice `emma`).
+Profiles `cody` (lead, voice `cody`), `frontend`, `backend` (kanban workers) and `issy` (issues, voice `issy`).
 Personas: `hermes/profiles/*/SOUL.md`; shared rules: `hermes/team/WAYS_OF_WORKING.md`. Per-repo mode and write
 access live only on the VM in `~/.hermes/team/projects.yaml` (template: `hermes/team/projects.example.yaml`).
 
@@ -86,3 +86,9 @@ Profile `adam` (English) interviews Anthon about a new expert or bot and creates
 commits + pushes it here. New voices are designed on the speech server with `infra/hermes-voice`. On the VM,
 `~/assistent` is a git clone that pushes with a deploy key limited to this repo (`~/.ssh/assistent_deploy`).
 Glenn's handover reads `hermes/personas.yaml`, so new callable personas can be reached through Glenn at once.
+
+### Voices
+Glenn's voice is cloned from a clip on the speech server PC. Cody, Issy and Adam use voices cloned from the
+**VCTK corpus** (CSTR, University of Edinburgh; Yamagishi, Veaux & MacDonald, *CSTR VCTK Corpus: English
+Multi-speaker Corpus for CSTR Voice Cloning Toolkit (version 0.92)*, 2019), licensed **CC BY 4.0**:
+Cody = speaker p311, Issy = p276, Adam = p227.
