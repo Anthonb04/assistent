@@ -58,3 +58,13 @@ Hermes' default profile is shown as **Glenn**: a Swedish personal assistant (`he
   `googlecalendar`). Check with `hermes connectors list`. Calendar requests go Hermes → Nous Portal → Google.
 - **More personas:** one Hermes profile each (`hermes profile create <name>`), with its own SOUL.md and voice
   (`tts.openai.voice` and `voice.speech_server.voice` in that profile's config.yaml, e.g. `emma` or `james`).
+
+## Cody's team (coding) and Issy (issues)
+Profiles `cody` (lead, voice `james`), `frontend`, `backend` (kanban workers) and `issy` (issues, voice `emma`).
+Personas: `hermes/profiles/*/SOUL.md`; shared rules: `hermes/team/WAYS_OF_WORKING.md`. Per-repo mode and write
+access live only on the VM in `~/.hermes/team/projects.yaml` (template: `hermes/team/projects.example.yaml`).
+
+**GitHub access** goes through one GitHub App. `infra/github/hermes-gh-token` mints short-lived tokens cut down
+per request: the team gets write only on repos with `write: true`, read elsewhere; Issy gets issues only; other
+profiles get nothing. `infra/github/gh` wraps the gh CLI and git uses the token script as credential helper.
+App config on the VM: `~/.config/hermes-github/app.env` (`APP_ID=…`) and `app.pem` (private key), never in git.

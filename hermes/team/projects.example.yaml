@@ -1,0 +1,7 @@
+# Copy to ~/.hermes/team/projects.yaml on the VM (not in git: repo names can be private).
+# mode: in-the-loop (default) | autonomous      write: may the team push branches / open PRs?
+projects:
+  Anthonb04/example-app:
+    mode: in-the-loop
+    write: true
+    notes: "Anthon designs the UI flows; ask before adding dependencies."
