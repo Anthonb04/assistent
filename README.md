@@ -49,3 +49,12 @@ New versions are published by pushing a tag: `git tag v0.2.0 && git push --tags`
 In the app: Settings → **Tokens & services**. Presets for GitHub, Telegram, Discord and fallback LLM
 keys, plus custom variables. Values are written to `~/.hermes/.env` on the VM and Hermes is
 restarted; the app can only see which names are set, never the values.
+
+## Glenn (default profile)
+Hermes' default profile is shown as **Glenn**: a Swedish personal assistant (`hermes/SOUL.md`) speaking with the
+`glenn` voice from [speech-server](https://github.com/Anthonb04/speech-server) (private).
+
+- **Calendar:** Google Calendar through the dashboard's **Connectors** (Nous Portal hosted connector
+  `googlecalendar`). Check with `hermes connectors list`. Calendar requests go Hermes → Nous Portal → Google.
+- **More personas:** one Hermes profile each (`hermes profile create <name>`), with its own SOUL.md and voice
+  (`tts.openai.voice` and `voice.speech_server.voice` in that profile's config.yaml, e.g. `emma` or `james`).
