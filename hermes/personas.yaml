@@ -39,3 +39,10 @@ personas:
     language: en
     role: Cody's backend developer (kanban worker, no voice).
     callable: false
+  pr:
+    profile: pr
+    voice: ''
+    language: en
+    role: 'Pull request reviewer on Cody''s team: reviews, tests and comments, never
+      approves or merges'
+    callable: false
