@@ -79,3 +79,10 @@ Glenn's `handover` skill (`hermes/skills/handover`, copied to `~/.hermes/skills/
 `infra/hermes-handover <cody|issy> "<context>"`, which asks that profile (via `/p/<profile>/v1/...` with its own
 API key) to phone Anthon through Conduit's `conduit_call_user`. Needs "Calls from Hermes" on in Conduit for Cody and
 Issy. Log: `~/.hermes/logs/handover.log`.
+
+## Ada: the persona builder
+Profile `ada` (voice `ada`, English) interviews Anthon about a new expert or bot and creates it with
+`infra/hermes-new-persona` (profile, SOUL.md, model, voice, skills, registration in `hermes/personas.yaml`) and
+commits + pushes it here. New voices are designed on the speech server with `infra/hermes-voice`. On the VM,
+`~/assistent` is a git clone that pushes with a deploy key limited to this repo (`~/.ssh/assistent_deploy`).
+Glenn's handover reads `hermes/personas.yaml`, so new callable personas can be reached through Glenn at once.

@@ -1,16 +1,19 @@
 ---
 name: handover
-description: "Hand Anthon over to Cody (coding) or Issy (GitHub issues): they phone him in Conduit."
+description: "Hand Anthon over to another persona (Cody, Issy, Ada, ...): they phone him in Conduit."
 ---
 
 # Handover to another persona
 
-Anthon's other personas live in their own Hermes profiles:
-- **Issy**: writes GitHub issues. Use when he wants to create, plan or describe an issue, bug or feature request.
-- **Cody**: lead software developer with a frontend and backend developer. Use when he wants to talk about code,
-  repos, pull requests, architecture, or wants something built or fixed.
+Anthon's other personas live in their own Hermes profiles. See who exists (new ones are added over time):
 
-When Anthon asks to talk to one of them ("jag vill prata med Issy", "koppla mig till Cody", "låt Cody ringa mig"),
+    hermes-handover --list
+
+For example **Issy** writes GitHub issues, **Cody** leads the coding team, and **Ada** builds new personas
+(use Ada when he wants a new expert, specialist or bot).
+
+When Anthon asks to talk to one of them ("jag vill prata med Issy", "koppla mig till Cody", "jag vill skapa en ny
+persona"),
 or clearly wants their kind of help in a real conversation:
 
 1. Run in the terminal, with a short **English** summary of what he wants to talk about (include repo names and

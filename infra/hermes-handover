@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 # Hand Anthon over to another persona: that profile phones him through Conduit with the context.
-#   hermes-handover <cody|issy> "<what Anthon wants to talk about, in English>"
+#   hermes-handover <persona> "<what Anthon wants to talk about, in English>"
+#   hermes-handover --list           personas you can hand over to (hermes/personas.yaml, callable: true)
 # Runs in the background and returns at once; the other profile's phone call rings a few seconds later.
 set -euo pipefail
 profile="${1:-}"; context="${2:-}"
-case "$profile" in cody|issy) ;; *) echo "usage: hermes-handover <cody|issy> \"context\"" >&2; exit 2 ;; esac
+registry="$HOME/assistent/hermes/personas.yaml"
+callable() { python3 -c 'import sys,yaml; d=yaml.safe_load(open(sys.argv[1]))["personas"]
+for n,p in d.items():
+    if p.get("callable"): print(n, p.get("profile", n), "-", p.get("role", ""), sep="\t")' "$registry"; }
+if [[ "$profile" == "--list" ]]; then callable | cut -f1,3,4 | tr '\t' ' '; exit 0; fi
+line=$(callable | awk -F'\t' -v n="$profile" '$1 == n')
+[[ -n "$line" ]] || { echo "hermes-handover: '$profile' is not a callable persona. Callable: $(callable | cut -f1 | tr '\n' ' ')" >&2; exit 2; }
+profile=$(cut -f2 <<< "$line")
 [[ -n "$context" ]] || { echo "hermes-handover: give the context as the second argument" >&2; exit 2; }
 env_file="$HOME/.hermes/profiles/$profile/.env"
 key=$(sed -n 's/^API_SERVER_KEY=//p' "$env_file" | head -1)

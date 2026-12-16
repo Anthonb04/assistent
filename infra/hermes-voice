@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Manage voices on the speech server without exposing its key.
+#   hermes-voice list
+#   hermes-voice create <name> <en|sv> "<description>"
+#   hermes-voice sample <name> "<text>"        -> prints the path of an mp3
+#   hermes-voice delete <name>
+set -euo pipefail
+envf="$HOME/.hermes/.env"
+key=$(sed -n 's/^VOICE_TOOLS_OPENAI_KEY=//p' "$envf" | head -1)
+base=$(sed -n 's/^STT_OPENAI_BASE_URL=//p' "$envf" | head -1); base="${base:-http://192.168.1.125:8770/v1}"
+[[ -n "$key" ]] || { echo "hermes-voice: no VOICE_TOOLS_OPENAI_KEY in $envf" >&2; exit 1; }
+api() { curl -sS -m 180 -H "Authorization: Bearer $key" "$@"; }
+case "${1:-}" in
+  list) api "$base/voices" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("default:", d["default"])
+for v in d["voices"]: print(f"{v[\"name\"]:12s} {v[\"language\"]}  {v[\"kind\"]:8s} {v[\"source\"]:11s} {v[\"description\"]}")' ;;
+  create)
+    [[ $# -ge 4 ]] || { echo "usage: hermes-voice create <name> <en|sv> \"<description>\"" >&2; exit 2; }
+    body=$(python3 -c 'import json,sys; print(json.dumps({"name": sys.argv[1], "language": sys.argv[2], "description": sys.argv[3]}))' "$2" "$3" "$4")
+    api -X POST "$base/voices" -H "Content-Type: application/json" -d "$body"; echo ;;
+  sample)
+    [[ $# -ge 3 ]] || { echo "usage: hermes-voice sample <name> \"<text>\"" >&2; exit 2; }
+    out="$HOME/.hermes/audio_cache/voice-sample-$2-$(date +%s).mp3"; mkdir -p "$(dirname "$out")"
+    body=$(python3 -c 'import json,sys; print(json.dumps({"input": sys.argv[2], "voice": sys.argv[1], "response_format": "mp3"}))' "$2" "$3")
+    api "$base/audio/speech" -H "Content-Type: application/json" -d "$body" -o "$out" && echo "$out" ;;
+  delete) api -X DELETE "$base/voices/${2:?name}"; echo ;;
+  *) sed -n '2,6p' "$0" >&2; exit 2 ;;
+esac

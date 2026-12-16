@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Create a new Hermes persona and version it in the assistent repo (used by Ada's persona-builder skill).
+
+hermes-new-persona --name NAME --role "ROLE" --language en|sv --voice VOICE --model haiku|sonnet|opus
+                   --soul FILE [--skills a,b] [--worker] [--not-callable]
+"""
+import argparse, os, re, secrets, shutil, subprocess, sys
+from pathlib import Path
+
+import yaml
+
+HOME = Path.home()
+REPO = HOME / "assistent"
+REGISTRY = REPO / "hermes/personas.yaml"
+HERMES = shutil.which("hermes") or str(HOME / ".local/bin/hermes")
+
+
+def run(*cmd, check=True, cwd=None, env=None):
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, env=env)
+    if check and r.returncode:
+        sys.exit(f"failed: {' '.join(cmd[:4])}…\n{r.stdout[-800:]}{r.stderr[-800:]}")
+    return r
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--role", required=True)
+    ap.add_argument("--language", choices=["en", "sv"], required=True)
+    ap.add_argument("--voice", default="")
+    ap.add_argument("--model", choices=["haiku", "sonnet", "opus"], default="sonnet")
+    ap.add_argument("--soul", required=True)
+    ap.add_argument("--skills", default="")
+    ap.add_argument("--worker", action="store_true", help="kanban worker: no voice, not callable")
+    ap.add_argument("--not-callable", action="store_true")
+    a = ap.parse_args()
+
+    name = a.name.strip().lower()
+    if not re.fullmatch(r"[a-z][a-z0-9-]{1,20}", name) or name in ("default", "hermes"):
+        sys.exit("name: 2-21 characters, a-z, 0-9 and -, starting with a letter (not default/hermes)")
+    if (HOME / ".hermes/profiles" / name).exists():
+        sys.exit(f"a profile named '{name}' already exists")
+    soul = Path(a.soul).read_text()
+    if len(soul.strip()) < 200:
+        sys.exit("SOUL.md looks too short; write a proper personality first")
+    if re.search(r"(api[_-]?key|token|password|secret)\s*[:=]\s*\S{8,}", soul, re.I):
+        sys.exit("SOUL.md seems to contain a secret; remove it")
+    voice = "" if a.worker else a.voice.strip().lower()
+    if voice:
+        voices = run(str(HOME / ".local/bin/hermes-voice"), "list").stdout
+        if not re.search(rf"^{re.escape(voice)}\s", voices, re.M):
+            sys.exit(f"voice '{voice}' doesn't exist on the speech server (hermes-voice list / create)")
+
+    # pull first so we never push over someone else's change
+    run("git", "pull", "-q", "--rebase", cwd=REPO)
+
+    run(HERMES, "profile", "create", name, "--clone", "--no-alias", "--description", a.role)
+    pdir = HOME / ".hermes/profiles" / name
+    src = REPO / "hermes/profiles" / name / "SOUL.md"
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_text(soul)
+    (pdir / "SOUL.md").unlink(missing_ok=True)
+    (pdir / "SOUL.md").symlink_to(src)
+
+    cfg = [("model.default", a.model), ("stt.language", a.language)]
+    if voice:
+        cfg += [("tts.openai.voice", voice), ("voice.speech_server.voice", voice)]
+    for k, v in cfg:
+        run(HERMES, "-p", name, "config", "set", k, v, "--force", check=False)
+    envf = pdir / ".env"
+    text = envf.read_text() if envf.exists() else ""
+    if "API_SERVER_KEY=" not in text:  # own key for the /p/<name>/ API route (handover)
+        envf.write_text(text.rstrip("\n") + f"\nAPI_SERVER_KEY={secrets.token_hex(32)}\n")
+    os.chmod(envf, 0o600)
+    run(HERMES, "-p", name, "tools", "enable", "conduit", "--platform", "api_server", check=False)
+    installed = []
+    for s in [s.strip() for s in a.skills.split(",") if s.strip()]:
+        r = run(HERMES, "-p", name, "skills", "install", s, "--yes", check=False)
+        installed.append(f"{s}: {'ok' if r.returncode == 0 or 'already' in r.stdout + r.stderr else 'FAILED'}")
+
+    reg = yaml.safe_load(REGISTRY.read_text()) or {}
+    reg.setdefault("personas", {})[name] = {
+        "profile": name, "voice": voice, "language": a.language, "role": a.role,
+        "callable": not (a.worker or a.not_callable)}
+    header = "".join(l for l in REGISTRY.read_text().splitlines(True) if l.startswith("#"))
+    REGISTRY.write_text(header + yaml.safe_dump(reg, sort_keys=False, allow_unicode=True))
+
+    run("git", "add", str(src), str(REGISTRY), cwd=REPO)
+    if run("git", "diff", "--cached", "--quiet", cwd=REPO, check=False).returncode:
+        run("git", "commit", "-q", "-m", f"Persona {name}: {a.role}", cwd=REPO)
+    push = run("git", "push", "-q", cwd=REPO, check=False)
+
+    print(f"Created persona '{name}' (model {a.model}, language {a.language}, voice {voice or 'none'}).")
+    if installed:
+        print("Skills: " + ", ".join(installed))
+    print("Versioned in the assistent repo: " + ("pushed" if push.returncode == 0 else f"commit kept locally, push failed: {push.stderr[-200:]}"))
+    print("Conduit: pick it in the profile picker; set Voice (Speaks with: Your speech server) and Calls from Hermes for it once.")
+
+
+if __name__ == "__main__":
+    main()
