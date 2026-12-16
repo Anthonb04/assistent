@@ -2,6 +2,7 @@
 # Manage voices on the speech server without exposing its key.
 #   hermes-voice list
 #   hermes-voice create <name> <en|sv> "<description>"
+#   hermes-voice clone <name> <en|sv> <audio-file> "<exact transcript>" "<source, e.g. 'recorded by Lisa, who agreed'>"
 #   hermes-voice sample <name> "<text>"        -> prints the path of an mp3
 #   hermes-voice delete <name>
 set -euo pipefail
@@ -21,11 +22,15 @@ for v in d["voices"]:
     [[ $# -ge 4 ]] || { echo "usage: hermes-voice create <name> <en|sv> \"<description>\"" >&2; exit 2; }
     body=$(python3 -c 'import json,sys; print(json.dumps({"name": sys.argv[1], "language": sys.argv[2], "description": sys.argv[3]}))' "$2" "$3" "$4")
     api -X POST "$base/voices" -H "Content-Type: application/json" -d "$body"; echo ;;
+  clone)
+    [[ $# -ge 6 ]] || { echo "usage: hermes-voice clone <name> <en|sv> <audio-file> \"<transcript>\" \"<source>\"" >&2; exit 2; }
+    api -X POST "$base/voices/clone" --form-string "name=$2" --form-string "language=$3" -F "file=@$4" \
+        --form-string "text=$5" --form-string "source=$6"; echo ;;
   sample)
     [[ $# -ge 3 ]] || { echo "usage: hermes-voice sample <name> \"<text>\"" >&2; exit 2; }
     out="$HOME/.hermes/audio_cache/voice-sample-$2-$(date +%s).mp3"; mkdir -p "$(dirname "$out")"
     body=$(python3 -c 'import json,sys; print(json.dumps({"input": sys.argv[2], "voice": sys.argv[1], "response_format": "mp3"}))' "$2" "$3")
     api "$base/audio/speech" -H "Content-Type: application/json" -d "$body" -o "$out" && echo "$out" ;;
   delete) api -X DELETE "$base/voices/${2:?name}"; echo ;;
-  *) sed -n '2,6p' "$0" >&2; exit 2 ;;
+  *) sed -n '2,7p' "$0" >&2; exit 2 ;;
 esac

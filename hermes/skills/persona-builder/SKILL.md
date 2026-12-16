@@ -19,7 +19,10 @@ Cover, and don't assume what Anthon hasn't said:
 - **Skills** that fit: `hermes skills list` and `hermes skills search <topic>`; prefer built-in/official ones.
 
 ## 2. Voice
-- Existing voices: `hermes-voice list`. A new one: agree on a description (gender, age, accent, character,
+- Existing voices: `hermes-voice list`. Real, cloned voices sound most natural: if Anthon has a clean 5-15 s
+  recording of someone **who agreed to it** (or a clip from an open-licensed dataset), clone it with
+  `hermes-voice clone <name> <en|sv> <file> "<exact transcript>" "<source + consent>"`. Never clone a voice
+  without consent (no celebrities, no clips from videos). Otherwise design one: agree on a description (gender, age, accent, character,
   pace), then `hermes-voice create <name> <en|sv> "<description>"` (takes ~10-30 s).
 - Let him hear it: `hermes-voice sample <name> "<a typical sentence for the persona>"` prints an mp3 path;
   attach it to your reply (MEDIA:<path>) and ask if it fits. Re-create with another description if not
