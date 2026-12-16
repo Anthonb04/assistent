@@ -70,7 +70,8 @@ access live only on the VM in `~/.hermes/team/projects.yaml` (template: `hermes/
 - **issy** app, installed on all repos: issues read/write, contents and PRs read.
 
 `infra/github/hermes-gh-token` mints short-lived tokens cut down to one repo per request: Cody/frontend/backend
-get write from the cody-team app where it's installed and read-only from the issy app elsewhere; Issy gets issues
+get write from the cody-team app where it's installed and read-only from the issy app elsewhere; the `pr` reviewer
+gets PR/issue comments plus code and CI read there (no code write, so no push or merge); Issy gets issues
 only; other profiles get nothing. `infra/github/gh` wraps the gh CLI, and git uses the script as credential helper.
 On the VM: `~/.config/hermes-github/{team,issy}.env` (`APP_ID=…`) and `{team,issy}.pem`, never in git.
 

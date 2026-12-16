@@ -7,6 +7,8 @@
 Who gets what (GitHub enforces the installation; each token is further cut down to one repo + permissions):
   cody, frontend, backend  repo in the team app's installation -> write token from the team app
                            any other repo / owner-wide           -> read-only token from the issy app
+  pr (reviewer)            repo in the team app's installation -> review token (PR/issue comments, code + CI read)
+                           elsewhere -> read-only from the issy app
   issy                     issues write, contents read, from the issy app
   anyone else              nothing
 
@@ -42,6 +44,10 @@ WRITE = {"contents": "write", "issues": "write", "pull_requests": "write", "meta
 # Requested only if the team app has them; an app without them still gets the base WRITE set.
 CI = {"actions": "write", "workflows": "write", "checks": "read"}
 ISSUES = {"contents": "read", "issues": "write", "pull_requests": "read", "metadata": "read"}
+# PR reviewer: comment and review, read code and CI; no code write, so it can never push or merge.
+REVIEW = {"contents": "read", "issues": "write", "pull_requests": "write", "metadata": "read",
+          "checks": "read", "actions": "read"}
+REVIEWERS = {"pr"}
 TEAM = {"cody", "frontend", "backend"}
 
 
@@ -173,6 +179,10 @@ def token(target: str) -> str:
     prof = profile()
     if prof == "issy":
         return mint("issy", owner, name, ISSUES, prof)
+    if prof in REVIEWERS:
+        if name and name.lower() in team_repos(owner):
+            return mint("team", owner, name, REVIEW, prof)
+        return mint("issy", owner, name, READ, prof)
     if prof in TEAM:
         if name and name.lower() in team_repos(owner):
             return mint("team", owner, name, WRITE, prof)
