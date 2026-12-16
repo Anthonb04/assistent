@@ -15,8 +15,13 @@ REGISTRY = REPO / "hermes/personas.yaml"
 HERMES = shutil.which("hermes") or str(HOME / ".local/bin/hermes")
 
 
-def run(*cmd, check=True, cwd=None, env=None):
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, env=env)
+def run(*cmd, check=True, cwd=None, env=None, timeout=300):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, env=env, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if check:
+            sys.exit(f"timed out: {' '.join(cmd[:4])}")
+        return subprocess.CompletedProcess(cmd, 124, "", "timed out")
     if check and r.returncode:
         sys.exit(f"failed: {' '.join(cmd[:4])}…\n{r.stdout[-800:]}{r.stderr[-800:]}")
     return r
@@ -52,7 +57,7 @@ def main():
             sys.exit(f"voice '{voice}' doesn't exist on the speech server (hermes-voice list / create)")
 
     # pull first so we never push over someone else's change
-    run("git", "pull", "-q", "--rebase", cwd=REPO)
+    run("git", "pull", "-q", "--rebase", cwd=REPO, timeout=90)
 
     run(HERMES, "profile", "create", name, "--clone", "--no-alias", "--description", a.role)
     pdir = HOME / ".hermes/profiles" / name
@@ -88,7 +93,7 @@ def main():
     run("git", "add", str(src), str(REGISTRY), cwd=REPO)
     if run("git", "diff", "--cached", "--quiet", cwd=REPO, check=False).returncode:
         run("git", "commit", "-q", "-m", f"Persona {name}: {a.role}", cwd=REPO)
-    push = run("git", "push", "-q", cwd=REPO, check=False)
+    push = run("git", "push", "-q", cwd=REPO, check=False, timeout=90)
 
     print(f"Created persona '{name}' (model {a.model}, language {a.language}, voice {voice or 'none'}).")
     if installed:
