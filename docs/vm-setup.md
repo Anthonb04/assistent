@@ -52,3 +52,14 @@ also be enabled at Datacenter level and on the VM's network device (`firewall=1`
 ## 5. Tell Claude
 Send the VM IP and VPN subnet. Claude will add a `Host hermes` entry to `~/.ssh/config` and run
 `infra/install-hermes.sh`.
+
+## Remote access with Tailscale
+The phone only talks to Hermes (Conduit relays voice to the speech server from the VM), so only the VM is on
+Tailscale; the speech server PC stays LAN-only.
+- Install: `curl -fsSL https://tailscale.com/install.sh | sudo sh && sudo tailscale up --hostname=anthon-hermes`
+  (open the printed login link, approve the device).
+- ufw: `sudo ufw allow in on tailscale0 to any port 9119 proto tcp` and the same for 8642.
+- Conduit address away from home (and at home): `http://anthon-hermes.<tailnet>.ts.net:9119`. Conduit allows
+  plain HTTP to `*.ts.net` and 100.64.0.0/10; WireGuard encrypts the traffic.
+- In the Tailscale admin console, **Disable key expiry** for anthon-hermes, or it drops off after 180 days.
+- No Proxmox firewall change is needed: Tailscale only makes outbound connections (UDP 41641 / HTTPS relays).
