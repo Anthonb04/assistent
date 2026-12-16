@@ -1,4 +1,5 @@
-# Versioned Hermes config — symlinked to ~/.hermes/config.yaml on the VM.
+# Starting template for ~/.hermes/config.yaml (copied once by infra/install-hermes.sh; the VM copy is
+# then owned by Hermes/Conduit, which write the dashboard password hash and voice settings into it).
 # Secrets belong in ~/.hermes/.env, never here.
 
 model:

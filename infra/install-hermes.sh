@@ -36,7 +36,11 @@ hermes plugins install claude-subscription-directsdk || echo "(plugin already in
 
 log "Link versioned config into ~/.hermes"
 mkdir -p "$HERMES_HOME/skills"
-ln -sfn "$REPO_DIR/hermes/config.yaml" "$HERMES_HOME/config.yaml"
+# config.yaml is a real file: Hermes and Conduit write to it (dashboard password hash, voice settings),
+# and none of that may end up in this public repo. The repo copy is only the starting template.
+if [ ! -f "$HERMES_HOME/config.yaml" ] || [ -L "$HERMES_HOME/config.yaml" ]; then
+  cp --remove-destination "$REPO_DIR/hermes/config.yaml" "$HERMES_HOME/config.yaml"
+fi
 ln -sfn "$REPO_DIR/hermes/SOUL.md"     "$HERMES_HOME/SOUL.md"
 for s in "$REPO_DIR"/hermes/skills/*/; do
   [ -d "$s" ] && ln -sfn "$s" "$HERMES_HOME/skills/$(basename "$s")"
